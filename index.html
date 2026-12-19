@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eway69.online — Edge Begins in eway69 | Live Tracking &amp; Control Plane</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F172A'/%3E%3Cpath d='M5 26 C11 20, 17 14, 25 7' stroke='%230284C7' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='25' cy='7' r='3.6' fill='%23F59E0B'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-dark: #0F172A;
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --nordic-blue: #0284C7;
+      --fjord-teal: #0D9488;
+      --beacon-amber: #D97706;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 68px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      flex: 1;
+    }
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item.active, .nav-item:hover {
+      background: #F0F9FF;
+      color: var(--nordic-blue);
+      border-color: #BAE6FD;
+    }
+    .main {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .kpi {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--bg-dark);
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+    }
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    /* High-contrast tactical map viewport inside clean Nordic dashboard */
+    .radar-box {
+      position: relative;
+      height: 330px;
+      background: radial-gradient(circle at center, rgba(2, 132, 199, 0.14) 0%, #0F172A 75%);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .radar-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .node-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #2DD4BF;
+      color: #F8FAFC;
+      transition: left 1.2s linear, top 1.2s linear;
+    }
+    .node-dot.ats { border-color: #F59E0B; color: #FDE68A; }
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2DD4BF;
+    }
+    .node-dot.ats .dot-indicator { background: #F59E0B; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+    .feed-log {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #E2E8F0;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover {
+      border-color: var(--nordic-blue);
+      color: var(--nordic-blue);
+    }
+    @media (max-width: 920px) {
+      .shell, .workspace-grid { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html" class="brand">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#0F172A"/>
+        <path d="M10 52 C20 40, 33 30, 50 16" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M22 56 C29 44, 39 32, 50 16" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="50" cy="16" r="4.2" fill="#F59E0B"/>
+        <circle cx="50" cy="16" r="1.6" fill="#0F172A"/>
+      </svg>
+      <div style="display:flex; flex-direction:column; line-height:1.1;">
+        <span style="font-weight:800; font-size:1.18rem; color:#0F172A;">eway69<span style="color: var(--nordic-blue);">.online</span></span>
+        <span style="font-family: var(--font-mono); font-size:0.6rem; font-weight:700; letter-spacing:0.14em; color:var(--fjord-teal);">EDGE BEGINS IN EWAY69</span>
+      </div>
+      <span class="pill">LIVE TRACKER &amp; CONTROL PLANE</span>
+    </a>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <span id="stream-badge" class="pill" style="background:#CCFBF1; color:#0F766E; border-color:#99F6E4;">● MESH STREAM ACTIVE</span>
+      <a href="index.html" class="btn-sm" style="text-decoration: none;">← eway69.com</a>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="nav-item active" onclick="filterView('ALL', this)"><span>Live Tracking Grid</span><span class="tag">4</span></button>
+      <button class="nav-item" onclick="filterView('ATS', this)"><span>U-Space / Drone ATS</span><span class="tag">1</span></button>
+      <button class="nav-item" onclick="filterView('INDUSTRIAL', this)"><span>Industrial Silos</span><span class="tag">3</span></button>
+    </aside>
+
+    <main class="main">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">ACTIVE EDGE GATEWAYS</div>
+          <div class="kpi-val" style="color: var(--nordic-blue);">04 / 04</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">STITCHED PROTOCOLS</div>
+          <div class="kpi-val" style="font-size: 1.15rem; padding-top: 4px;">MQTT • CoAP • OPC UA • MAVLink</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">CONTROLLER MEDIATION LATENCY</div>
+          <div class="kpi-val" style="color: var(--fjord-teal);">3.8 ms</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">STORE-AND-FORWARD QUEUE</div>
+          <div class="kpi-val">0 buffered</div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span>SPATIAL &amp; SILO TELEMETRY TRACKING VIEWER</span>
+            <button class="btn-sm" onclick="toggleSim()">Pause / Resume Telemetry</button>
+          </div>
+          <div class="radar-box" id="radar-box">
+            <div class="radar-grid"></div>
+            <div id="marker-uav" class="node-dot ats" style="left: 32%; top: 38%;">
+              <span class="dot-indicator"></span>
+              <span>UAV-USPACE-14 (MAVLink) • 118m AGL</span>
+            </div>
+            <div id="marker-plc" class="node-dot" style="left: 68%; top: 28%;">
+              <span class="dot-indicator"></span>
+              <span>PLANT-PLC-01 (OPC UA) • 184.6 bar</span>
+            </div>
+            <div id="marker-mqtt" class="node-dot" style="left: 26%; top: 72%;">
+              <span class="dot-indicator"></span>
+              <span>EDGE-GW-04 (MQTT) • 68.4°C</span>
+            </div>
+            <div id="marker-coap" class="node-dot" style="left: 74%; top: 70%;">
+              <span class="dot-indicator"></span>
+              <span>FIELD-NODE-12 (CoAP) • 3.6V</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>CANONICAL ENVELOPE STREAM</span>
+            <span style="color: var(--fjord-teal);">mTLS VERIFIED</span>
+          </div>
+          <div class="feed-log" id="feed-log"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>ACTIVE ROUTE STITCHING TABLE (SOUTHBOUND → THIN CONTROLLER → ENDPOINTS)</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>GATEWAY NODE</th>
+              <th>INGRESS PROTOCOL</th>
+              <th>PRIORITY LANE</th>
+              <th>ROUTED NORTHBOUND ENDPOINTS</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="route-tbody">
+            <tr data-type="ATS">
+              <td><strong>u-space-corridor-north</strong></td>
+              <td><span class="tag">MAVLink v2</span></td>
+              <td style="color: var(--beacon-amber); font-weight: 700;">SAFETY_CRITICAL_ATS</td>
+              <td>eway69.online/airspace, ats://uspace-monitor</td>
+              <td style="color: var(--fjord-teal); font-weight: 700;">● STITCHED</td>
+            </tr>
+            <tr data-type="INDUSTRIAL">
+              <td><strong>plant-plc-01</strong></td>
+              <td><span class="tag">OPC UA</span></td>
+              <td style="font-weight: 600;">HIGH</td>
+              <td>eway69.online/stream, grpc://mes-analytics</td>
+              <td style="color: var(--fjord-teal); font-weight: 700;">● STITCHED</td>
+            </tr>
+            <tr data-type="INDUSTRIAL">
+              <td><strong>factory-edge-04</strong></td>
+              <td><span class="tag">MQTT / Sparkplug B</span></td>
+              <td>STANDARD</td>
+              <td>eway69.online/stream, webhook://erp-silo</td>
+              <td style="color: var(--fjord-teal); font-weight: 700;">● STITCHED</td>
+            </tr>
+            <tr data-type="INDUSTRIAL">
+              <td><strong>field-gateway-02</strong></td>
+              <td><span class="tag">CoAP / DTLS</span></td>
+              <td>LOW_POWER</td>
+              <td>eway69.online/stream, mqtt://agri-cloud</td>
+              <td style="color: var(--fjord-teal); font-weight: 700;">● STITCHED</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let running = true;
+    let uavX = 32, uavY = 38;
+    const feed = document.getElementById('feed-log');
+
+    const events = [
+      () => `[ATS] ew69-${Math.floor(1000+Math.random()*9000)} | mavlink://u-space-corridor-north -> agl=${(116+Math.random()*5).toFixed(1)}m [OK]`,
+      () => `[OPCUA] ew69-${Math.floor(1000+Math.random()*9000)} | opcua://plant-plc-01 -> bar=${(183+Math.random()*3).toFixed(1)} [OK]`,
+      () => `[MQTT] ew69-${Math.floor(1000+Math.random()*9000)} | mqtt://factory-edge-04 -> temp=${(67.8+Math.random()*1.4).toFixed(1)}C [OK]`,
+      () => `[COAP] ew69-${Math.floor(1000+Math.random()*9000)} | coap://field-gateway-02 -> bat=3.6V [OK]`
+    ];
+
+    function pushLog() {
+      if (!running) return;
+      const line = document.createElement('div');
+      line.textContent = new Date().toISOString().slice(11, 19) + ' ' + events[Math.floor(Math.random() * events.length)]();
+      feed.prepend(line);
+      if (feed.children.length > 18) feed.removeChild(feed.lastChild);
+
+      uavX = 24 + ((uavX - 24 + 4) % 46);
+      uavY = 28 + Math.sin(uavX / 8) * 10;
+      const uavEl = document.getElementById('marker-uav');
+      uavEl.style.left = uavX + '%';
+      uavEl.style.top = uavY + '%';
+    }
+
+    function toggleSim() {
+      running = !running;
+      document.getElementById('stream-badge').textContent = running ? '● MESH STREAM ACTIVE' : '❚❚ STREAM PAUSED';
+    }
+
+    function filterView(type, btn) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#route-tbody tr').forEach(row => {
+        row.style.display = (type === 'ALL' || row.dataset.type === type) ? '' : 'none';
+      });
+    }
+
+    for (let i = 0; i < 6; i++) pushLog();
+    setInterval(pushLog, 1800);
+  </script>
+</body>
+</html>
